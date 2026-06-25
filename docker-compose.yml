@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: mercur-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mercur
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: mercur-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    image: node:20
+    container_name: mercur-backend
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install -g bun && cd apps/api && bun install && bun run dev"
+    ports:
+      - "9000:9000"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/mercur
+      REDIS_URL: redis://redis:6379
+      redisUrl: redis://redis:6379
+      JWT_SECRET: supersecret
+      COOKIE_SECRET: supersecret
+    depends_on:
+      - postgres
+      - redis
+
+  storefront:
+    image: node:20
+    container_name: mercur-storefront
+    working_dir: /app
+    volumes:
+      - ./apps/storefront:/app
+    command: sh -c "npm install -g bun && bun install && bun run dev --hostname 0.0.0.0 -p 8000"
+    ports:
+      - "8000:8000"
+    environment:
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
+    depends_on:
+      - backend
