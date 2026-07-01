@@ -1,5 +1,5 @@
 import { Metadata } from "next"
-
+import VoiceSearchBox from "@modules/voice-search/components/voice-search-box"
 import FeaturedCategories from "@modules/home/components/featured-categories"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
@@ -35,6 +35,7 @@ export default async function Home(props: {
       <FeaturedProducts countryCode={countryCode} region={region} />
       <MarketplaceBenefits />
       <SellerPromotion />
+      <VoiceSearchBox /> 	
     </>
   )
 }
